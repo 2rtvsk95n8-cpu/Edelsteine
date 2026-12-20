@@ -18,6 +18,10 @@ button{font:inherit;cursor:pointer}
 button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 html{scroll-behavior:smooth;scroll-padding-top:16px}
+.say{display:inline-flex;align-items:center;gap:8px;border:0;background:#ffcf3a;color:#22183a;border-radius:999px;padding:8px 16px 8px 12px;min-height:44px;font:700 16px Fredoka,Nunito,sans-serif;box-shadow:0 3px 0 #d9a400}
+.say svg{width:22px;height:22px;flex:none}
+.say.on{background:#17b3a3;color:#fff;box-shadow:0 3px 0 #0b6f65}
+.nos{background:#ffe1e1;color:#6b1020;border-radius:12px;padding:10px 14px;font-size:15px;margin:10px 0}
 </style>
 </head>
 <body>
@@ -26,7 +30,10 @@ html{scroll-behavior:smooth;scroll-padding-top:16px}
 .hero{background:var(--vio);color:#fff;padding:34px 0 26px}
 .hero .kick{font-family:Fredoka;font-weight:600;color:var(--sun);font-size:19px;margin-bottom:8px}
 .hero h1{font-size:clamp(34px,6vw,52px);font-weight:700}
-.hero p{max-width:62ch;color:#e6dcf7;margin:12px 0 20px}
+.hero p{max-width:62ch;color:#e6dcf7;margin:12px 0 12px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:18px}
+.kid{display:inline-flex;align-items:center;min-height:44px;color:#ffcf3a;font:700 16px Fredoka,sans-serif;border:2px solid #ffcf3a;border-radius:999px;padding:6px 16px;text-decoration:none}
+.kid[hidden]{display:none}
 .mapbox{background:#fff;border-radius:22px;padding:10px;color:#22183a}
 :root[data-theme=dark] .mapbox{background:#221a3b;color:#f3eefc}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .mapbox{background:#221a3b;color:#f3eefc}}
@@ -40,7 +47,9 @@ html{scroll-behavior:smooth;scroll-padding-top:16px}
 .regions{display:flex;gap:8px;flex-wrap:wrap;padding:10px 6px 2px}
 .regions button{border:2px solid #43206b;background:transparent;color:inherit;border-radius:999px;padding:6px 14px;min-height:44px;font-weight:800;font-size:15px}
 .regions[hidden]{display:none}
-.info{padding:12px 8px 6px;min-height:72px}
+.infow{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;padding:0 8px 6px}
+.infow .say{margin-top:12px}
+.info{padding:12px 0 6px;min-height:72px;flex:1 1 260px}
 .info h3{font-size:22px;margin-bottom:4px}
 .info p{margin:0;color:var(--soft)}
 .info b{color:var(--ink)}
@@ -57,13 +66,14 @@ html{scroll-behavior:smooth;scroll-padding-top:16px}
  <div class="wrap">
   <div class="kick">Steine-Entdecker · Adventskalender</div>
   <h1>Woher kommen deine 22 Steine?</h1>
-  <p>Jeder Stein aus dem Kalender hat eine lange Reise hinter sich – aus Vulkanen, tiefen Höhlen und Bergwerken auf der ganzen Welt. Tippe auf einen Stein, und die Karte zeigt dir, wo man ihn findet!</p>
-  <a href="kinder.html" style="display:inline-block;background:#ffcf3a;color:#22183a;font:700 18px Fredoka,sans-serif;border-radius:999px;padding:10px 18px;margin:0 0 18px;text-decoration:none">Für kleine Entdecker: Vorlese-Steinebuch und Ratespiel</a>
+  <p id="t-hero">Jeder Stein aus dem Kalender hat eine lange Reise hinter sich – aus Vulkanen, tiefen Höhlen und Bergwerken auf der ganzen Welt. Tippe auf einen Stein, und die Karte zeigt dir, wo man ihn findet!</p>
+  <div class="row"><button class="say" data-r="hero"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Vorlesen</span></button><a class="kid" id="kidlink" href="kinder.html">Für kleine Entdecker: Vorlese-Steinebuch und Ratespiel</a></div>
+  <div class="nos" id="nos" hidden>Dein Gerät kann leider nicht vorlesen. Probiere es in einem anderen Browser, zum Beispiel Safari oder Chrome.</div>
   <div class="mapbox">
    <div class="mapscroll" id="mapscroll"><svg id="map" viewBox="0 0 960 357" role="img" aria-label="Weltkarte mit den Herkunftsländern der Steine"></svg></div>
    <div class="regions" id="regions" hidden><button data-lon="-75">Amerika</button><button data-lon="20">Europa &amp; Afrika</button><button data-lon="105">Asien &amp; Australien</button></div>
    <div class="legend" id="legend"></div>
-   <div class="info" id="info" aria-live="polite"><h3>Alle Steine</h3><p>Je dunkler ein Land, desto mehr deiner Steine kommen von dort. Tippe auf ein farbiges Land!</p></div>
+   <div class="infow"><div class="info" id="info" aria-live="polite"><h3>Alle Steine</h3><p>Je dunkler ein Land, desto mehr deiner Steine kommen von dort. Tippe auf ein farbiges Land!</p></div><button class="say" data-r="info"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Vorlesen</span></button></div>
   </div>
   <div class="chips" id="chips" aria-label="Stein auswählen"></div>
   <div class="hint">Wische die Steine zur Seite, um alle zu sehen.</div>
@@ -75,7 +85,7 @@ html{scroll-behavior:smooth;scroll-padding-top:16px}
 .sec h2{font-size:clamp(28px,4.5vw,40px);color:var(--vio)}
 :root[data-theme=dark] .sec h2{color:var(--sun)}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .sec h2{color:var(--sun)}}
-.sec>.wrap>p{color:var(--soft);max-width:65ch;margin:8px 0 22px}
+.sec>.wrap>p{color:var(--soft);max-width:65ch;margin:8px 0 12px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:18px}
 .card{background:var(--card);border:2px solid var(--line);border-radius:22px;overflow:hidden;display:flex;flex-direction:column}
 .card .pic{position:relative;aspect-ratio:4/3;background:#efe8da}
@@ -83,6 +93,7 @@ html{scroll-behavior:smooth;scroll-padding-top:16px}
 .card .no{position:absolute;left:10px;top:10px;background:var(--sun);color:#22183a;font:700 15px Fredoka;border-radius:999px;padding:3px 10px}
 .card .body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:10px;flex:1}
 .card h3{font-size:26px}
+.ch{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 .card .fam{font-size:14px;color:var(--soft);margin-top:2px}
 .lbl{font:600 14px Fredoka;color:var(--soft);margin-bottom:3px}
 .lands{display:flex;flex-wrap:wrap;gap:5px}
@@ -101,7 +112,8 @@ html{scroll-behavior:smooth;scroll-padding-top:16px}
 <section class="sec" id="steckbriefe">
  <div class="wrap">
   <h2>Die Steckbriefe</h2>
-  <p>Hier erfährst du, woher jeder Stein kommt, wie er entstanden ist und wie hart er ist. Die gelben Kästchen haben ein Geheimnis für dich – und manchmal steckt sogar ein kleiner Trick dahinter!</p>
+  <p id="t-st">Hier erfährst du, woher jeder Stein kommt, wie er entstanden ist und wie hart er ist. Die gelben Kästchen haben ein Geheimnis für dich – und manchmal steckt sogar ein kleiner Trick dahinter!</p>
+  <div class="row"><button class="say" data-r="st"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Vorlesen</span></button></div>
   <div class="grid" id="grid"></div>
  </div>
 </section>
@@ -119,7 +131,8 @@ html{scroll-behavior:smooth;scroll-padding-top:16px}
 <section class="sec" id="haerte">
  <div class="wrap">
   <h2>Die Härte-Treppe</h2>
-  <p>Forscher messen die Härte von Steinen auf einer Skala von 1 bis 10. Ein härterer Stein kann einen weicheren zerkratzen – aber nicht umgekehrt. Der härteste Stein der Welt ist der Diamant mit einer 10.</p>
+  <p id="t-h">Forscher messen die Härte von Steinen auf einer Skala von 1 bis 10. Ein härterer Stein kann einen weicheren zerkratzen – aber nicht umgekehrt. Der härteste Stein der Welt ist der Diamant mit einer 10.</p>
+  <div class="row"><button class="say" data-r="h"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Vorlesen</span></button></div>
   <div class="tools">
    <div class="tool"><big>2,5</big><span>dein Fingernagel</span></div>
    <div class="tool"><big>3,5</big><span>eine Kupfermünze</span></div>
@@ -135,12 +148,13 @@ html{scroll-behavior:smooth;scroll-padding-top:16px}
 .parents h2{font-size:28px;color:var(--sun);margin-bottom:10px}
 .parents p{max-width:70ch;color:#e6dcf7;margin:0 0 10px;font-size:16px}
 </style>
-<footer class="parents">
+<footer class="parents" id="t-el">
  <div class="wrap">
   <h2>Für Eltern</h2>
   <p>Die Länder auf der Karte sind die wichtigsten Fundorte der jeweiligen Steinsorte. Woher genau die Steine in eurem Kalender stammen, steht nicht auf der Packung.</p>
   <p>Diese Seite erzählt bewusst über Erdgeschichte, Entstehung und Herkunft. Die Heilwirkungen, die auf dem Kalender beschrieben sind, sind wissenschaftlich nicht belegt – als Geschichten und Glücksbringer dürfen die Steine aber natürlich trotzdem Freude machen.</p>
   <p>Fotos: Ausschnitte aus eurem Kalenderblatt.</p>
+  <button class="say" data-r="el"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Vorlesen</span></button>
  </div>
 </footer>
 
@@ -238,7 +252,7 @@ const chips=document.getElementById('chips'),info=document.getElementById('info'
 chips.innerHTML='<button class="all" data-i="-1" aria-pressed="true">Alle Steine</button>'+S.map((s,i)=>`<button data-i="${i}" aria-pressed="false"><img src="${IMG[s.k]}" alt="">${esc(s.n)}</button>`).join('');
 document.getElementById('grid').innerHTML=S.map((s,i)=>`<article class="card" style="--c:${s.c}">
 <div class="pic"><img src="${IMG[s.k]}" alt="${esc(s.n)}" loading="lazy"><span class="no">${i+1}</span></div>
-<div class="body"><div><h3>${esc(s.n)}</h3><div class="fam">${esc(s.f)}</div></div>
+<div class="body"><div class="ch"><div><h3>${esc(s.n)}</h3><div class="fam">${esc(s.f)}</div></div><button class="say" data-r="c${i}"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Vorlesen</span></button></div>
 <div><div class="lbl">Kommt vor allem aus</div><div class="lands">${s.l.map(c=>`<span>${L[c]}</span>`).join('')}</div></div>
 <div><div class="lbl">Härte</div><div class="hard">${Array.from({length:10},(_,j)=>`<i class="${j<Math.round(s.h)?'f':''}"></i>`).join('')}<em>${s.hl}</em></div></div>
 <div class="made">${esc(s.m)}</div>
@@ -272,6 +286,21 @@ function pick(i){sel=i<0?null:i;chips.querySelectorAll('button').forEach(b=>b.se
 chips.addEventListener('click',e=>{const b=e.target.closest('button');if(b)pick(+b.dataset.i)});
 document.getElementById('grid').addEventListener('click',e=>{const b=e.target.closest('.go');if(!b)return;pick(+b.dataset.i);svg.scrollIntoView({block:'center'})});
 svg.addEventListener('click',e=>{const p=e.target.closest('[data-id]');if(p&&cnt[p.dataset.id])country(p.dataset.id)});
+const syn=window.speechSynthesis;let voice=null,cur=null;
+function pv(){if(!syn)return;const v=syn.getVoices().filter(v=>/^de/i.test(v.lang));voice=v.find(v=>/Anna|Petra|Helena|Katja|Google/i.test(v.name))||v[0]||null}
+if(syn){pv();syn.onvoiceschanged=pv}else document.getElementById('nos').hidden=false;
+function mark(b){document.querySelectorAll('.say.on').forEach(x=>{x.classList.remove('on');x.querySelector('span').textContent='Vorlesen'});if(b){b.classList.add('on');b.querySelector('span').textContent='Stopp'}}
+function stop(){if(syn)syn.cancel();cur=null;mark(null)}
+function speak(t,b){if(!syn)return;try{syn.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='de-DE';u.rate=.92;if(voice)u.voice=voice;u.onend=u.onerror=()=>{if(cur===u)mark(null)};cur=u;mark(b);syn.speak(u)}catch(e){document.getElementById('nos').hidden=false}}
+const num=x=>x.replace(/–/g,' bis ').replace(/ca\. /g,'ungefähr ');
+const tx=id=>document.getElementById(id).innerText.replace(/\s*\n+\s*/g,'. ').replace(/\.\s*\./g,'.');
+const R={hero:()=>tx('t-hero'),info:()=>tx('info'),st:()=>tx('t-st'),
+ h:()=>tx('t-h')+' Zum Vergleich: Dein Fingernagel hat die Härte 2,5. Eine Kupfermünze hat 3,5, Fensterglas 5,5 und Quarz 7. Die härtesten Steine in deinem Kalender sind '+S.filter(s=>s.h>=7).map(s=>s.n).join(', ')+'. Der weichste ist der weiße Türkis.',
+ el:()=>[...document.querySelectorAll('#t-el p')].map(p=>p.textContent).join(' ')};
+function cardText(s){return `${s.n}. ${s.f}. Kommt vor allem aus: ${s.l.map(c=>L[c]).join(', ')}. Härte: ${num(s.hl)}. ${s.m} Wusstest du? ${s.w}${s.t?' Kleiner Trick: '+s.t:''}`}
+document.addEventListener('click',e=>{const b=e.target.closest('.say');if(!b)return;if(b.classList.contains('on')){stop();return}
+ const r=b.dataset.r;speak(r[0]==='c'&&/^c\d+$/.test(r)?cardText(S[+r.slice(1)]):R[r](),b)});
+if(!location.hostname.endsWith('github.io'))document.getElementById('kidlink').hidden=true;
 legend();
 function fail(){svg.outerHTML='<div style="padding:24px;font-weight:800">Die Karte konnte gerade nicht geladen werden. Die Länder stehen aber bei jedem Steckbrief!</div>'}
 const urls=['https://cdnjs.cloudflare.com/ajax/libs/d3/3.5.17/d3.min.js','https://cdnjs.cloudflare.com/ajax/libs/topojson/1.6.20/topojson.min.js','https://cdnjs.cloudflare.com/ajax/libs/datamaps/0.5.9/datamaps.world.min.js'];
