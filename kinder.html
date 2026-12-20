@@ -89,7 +89,29 @@ main{max-width:900px;margin:0 auto;padding:16px 16px 40px}
 #v-game{text-align:center}
 .q{background:var(--card);border:3px solid var(--line);border-radius:28px;padding:20px 14px}
 .q h2{font-size:clamp(30px,7vw,42px);margin-bottom:6px}
-.stars{font:700 22px Fredoka;color:var(--tq);margin-bottom:8px}
+.head{display:flex;justify-content:space-between;align-items:center;font:700 22px Fredoka;margin-bottom:10px}
+.tot{display:flex;align-items:center;gap:6px;background:var(--sun);color:#2a1d45;border-radius:999px;padding:4px 16px 4px 10px}
+.st{width:26px;height:26px;fill:#ffcf3a;stroke:#8a5a00;stroke-width:1.2}
+.tot .st{fill:#fff}
+.prog{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px;margin-bottom:16px}
+.prog i{height:16px;border-radius:8px;background:var(--line)}
+.prog i.now{background:var(--tq)}
+.prog i.s3{background:#f2b705}.prog i.s2{background:#a9b4c2}.prog i.s1{background:#c98a4b}
+.rule{font-size:16px;margin:6px 0 10px;opacity:.8}
+.pop{display:flex;justify-content:center;gap:4px;margin-bottom:4px}
+.pop .st{width:40px;height:40px;animation:pop .5s backwards}
+.pop .st:nth-child(2){animation-delay:.15s}.pop .st:nth-child(3){animation-delay:.3s}
+@keyframes pop{from{transform:scale(0) rotate(-40deg)}to{transform:none}}
+.end .big{display:flex;justify-content:center;gap:8px;margin-bottom:10px}
+.end .big .st{width:80px;height:80px;animation:pop .6s backwards}
+.end .big .st:nth-child(2){animation-delay:.25s}.end .big .st:nth-child(3){animation-delay:.5s}
+.end .big .st.off{fill:var(--line);stroke:var(--line)}
+.end h2{font-size:clamp(34px,8vw,48px);color:var(--tq)}
+.sum{font-size:24px;margin:8px 0 16px}
+.mt{font:600 19px Fredoka;margin:6px 0 10px}
+.ml{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:12px;margin-bottom:18px}
+.ml button{border:0;background:none;color:inherit;font:700 16px Fredoka;padding:0;display:grid;gap:4px;justify-items:center}
+.ml img{width:84px;height:84px;border-radius:50%;object-fit:cover;border:4px solid var(--c)}
 .opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0}
 .opts button{border:6px solid transparent;background:none;padding:0;border-radius:50%;aspect-ratio:1;overflow:hidden;transition:transform .2s}
 .opts button img{width:100%;height:100%;object-fit:cover;display:block}
@@ -100,13 +122,22 @@ main{max-width:900px;margin:0 auto;padding:16px 16px 40px}
 .q .say{margin:0 auto}
 </style>
  <section id="v-game" hidden>
-  <div class="q">
-   <div class="stars" id="stars">Sterne: 0</div>
+  <div class="q" id="play">
+   <div class="head"><span id="qn">10 Fragen</span><span class="tot"><svg class="st" viewBox="-10 -10 20 19"><path id="totstar"/></svg><b id="stars">0</b></span></div>
+   <div class="prog" id="prog"></div>
    <h2 id="ask">Finde den richtigen Stein!</h2>
-   <button class="say" id="again"><svg class="ico" viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Nochmal hören</button>
+   <p class="rule" id="rule">Beim ersten Versuch richtig: 3 Sterne. Beim zweiten: 2 Sterne. Beim dritten: 1 Stern.</p>
+   <button class="say" id="again" hidden><svg class="ico" viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Nochmal hören</button>
    <div class="opts" id="opts"></div>
    <div class="fb" id="fb" aria-live="polite"></div>
    <button class="start" id="go">Los geht's!</button>
+  </div>
+  <div class="q end" id="end" hidden>
+   <div class="big" id="bigstars"></div>
+   <h2 id="title"></h2>
+   <p class="sum" id="sum"></p>
+   <div id="miss"></div>
+   <button class="start" id="restart">Nochmal spielen</button>
   </div>
  </section>
 </main>
@@ -142,9 +173,11 @@ const S=[
 ];
 const NM={'blauer-achat':['der blaue Achat','den blauen Achat'],'gruener-achat':['der grüne Achat','den grünen Achat'],'gruener-tuerkis':['der grüne Türkis','den grünen Türkis'],'grauer-achat':['der graue Achat','den grauen Achat'],'roter-achat':['der rote Achat','den roten Achat'],'rote-jade':['die rote Jade','die rote Jade'],'tigerauge':['das Tigerauge','das Tigerauge'],'weisser-tuerkis':['der weiße Türkis','den weißen Türkis']};
 S.forEach(s=>{const o=NM[s.k];s.nm=o?o[0]:'der '+s.n;s.ak=o?o[1]:'den '+s.n});
+const STAR='M0,-10 2.9,-4 9.5,-3.1 4.7,1.5 5.9,8.1 0,5 -5.9,8.1 -4.7,1.5 -9.5,-3.1 -2.9,-4z';
 const SPK='<svg class="ico" viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 {
 const $=id=>document.getElementById(id);
+$('totstar').setAttribute('d',STAR);
 if(!location.hostname.endsWith('github.io'))$('backlink').hidden=true;
 const pr=(lon,lat)=>[(lon+180)*960/360,(78-lat)*960/360];
 const [hx,hy]=pr(8,53.2);
@@ -179,17 +212,34 @@ function tab(g){$('t-book').setAttribute('aria-selected',String(!g));$('t-game')
 $('t-book').onclick=()=>tab(false);$('t-game').onclick=()=>tab(true);
 
 // Ratespiel
-let target=null,stars=0,locked=false;
+const N=10,PTS=[3,2,1];
+let deck=[],qi=0,target=null,tries=0,total=0,res=[],locked=false;
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const q=s=>`Wo ist ${s.nm}?`;
-function round(){locked=false;const pool=shuffle(S.map((_,i)=>i));target=pool[0];const opts=shuffle(pool.slice(0,3));
- $('ask').textContent=q(S[target]);$('fb').textContent='';
+const stars=(n,cls='')=>Array.from({length:n},()=>`<svg class="st ${cls}" viewBox="-10 -10 20 19"><path d="${STAR}"/></svg>`).join('');
+function prog(){$('prog').innerHTML=Array.from({length:N},(_,j)=>`<i class="${j<res.length?'s'+res[j].p:j===qi?'now':''}"></i>`).join('');$('stars').textContent=total;$('qn').textContent=`Frage ${Math.min(qi+1,N)} von ${N}`}
+function start(){deck=shuffle(S.map((_,i)=>i)).slice(0,N);qi=0;total=0;res=[];$('end').hidden=true;$('play').hidden=false;$('go').hidden=true;$('rule').hidden=true;$('again').hidden=false;round()}
+function round(){locked=false;tries=0;target=deck[qi];
+ const others=shuffle(S.map((_,i)=>i).filter(i=>i!==target)).slice(0,2);const opts=shuffle([target,...others]);
+ $('ask').textContent=q(S[target]);$('fb').innerHTML='';prog();
  $('opts').innerHTML=opts.map(i=>`<button data-i="${i}" aria-label="${S[i].n}"><img src="${IMG[S[i].k]}" alt=""></button>`).join('');
  speak(q(S[target]),null)}
-$('go').onclick=()=>{$('go').hidden=true;round()};
+function finish(){$('play').hidden=true;$('end').hidden=false;$('again').hidden=true;
+ const big=total>=27?3:total>=18?2:1;
+ const t=total>=27?'Du bist ein Steine-Profi!':total>=20?'Super gemacht!':total>=12?'Gut gemacht!':'Weiter so, du schaffst das!';
+ $('bigstars').innerHTML=stars(big)+stars(3-big,'off');$('title').textContent=t;
+ $('sum').textContent=`Du hast ${total} von ${N*3} Sternen gesammelt.`;
+ const miss=res.filter(r=>r.p<3).map(r=>r.i);
+ $('miss').innerHTML=miss.length?`<p class="mt">Diese Steine schaust du dir am besten nochmal im Steine-Buch an:</p><div class="ml">${miss.map(i=>`<button data-i="${i}" style="--c:${S[i].c}"><img src="${IMG[S[i].k]}" alt="">${S[i].n}</button>`).join('')}</div>`:'<p class="mt">Du hast jeden Stein beim ersten Mal erkannt. Wow!</p>';
+ speak(`${t} Du hast ${total} von ${N*3} Sternen gesammelt.`,null)}
+$('go').onclick=start;$('restart').onclick=start;
 $('again').onclick=()=>{if(target!==null)speak(q(S[target]),null)};
-$('opts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||locked)return;const i=+b.dataset.i;
- if(i===target){locked=true;b.classList.add('ok');stars++;$('stars').textContent='Sterne: '+stars;const m=`Super! Das ist ${S[i].nm}.`;$('fb').textContent=m;speak(m,null);setTimeout(round,2600)}
+$('miss').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tab(false);const i=+b.dataset.i;setTimeout(()=>go(i),60)});
+$('opts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||locked||b.classList.contains('no'))return;const i=+b.dataset.i;tries++;
+ if(i===target){locked=true;b.classList.add('ok');const p=PTS[tries-1]||1;total+=p;res.push({i,p});prog();
+  const m=tries===1?`Super! Das ist ${S[i].nm}. ${p} Sterne!`:tries===2?`Richtig! Das ist ${S[i].nm}. ${p} Sterne!`:`Jetzt hast du ihn! Das ist ${S[i].nm}. 1 Stern!`;
+  $('fb').innerHTML=`<div class="pop">${stars(p)}</div>`+m.replace(/ \d Sterne?!$/,'');speak(m,null);qi++;
+  setTimeout(()=>{if(qi<N)round();else finish()},3000)}
  else{b.classList.add('no');const m=`Das ist ${S[i].nm}. Versuch es nochmal!`;$('fb').textContent=m;speak(m,null)}});
 
 // Karten
